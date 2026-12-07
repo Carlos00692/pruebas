@@ -1,11 +1,16 @@
 package com.bibliouni.modelo;
 
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+
 public class Material {
 
     private Long id;
+    @NotBlank(message = "El título es obligatorio")
     private String titulo;
     private String autor;
     private String isbn;
+    @Min(value = 0, message = "Los ejemplares no pueden ser negativos")
     private int ejemplaresDisponibles;
 
     public Material() {

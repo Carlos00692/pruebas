@@ -1,0 +1,1124 @@
+{
+  "info": {
+    "_postman_id": "2c3dfb66-6f58-4fba-8cbf-a8a96c80e079",
+    "name": "BiblioUni",
+    "description": "Colección de pruebas de API y de contrato de BiblioUni (Unidad 3). Ejecutar en orden con el Collection Runner o con newman. Requiere la aplicación en {{baseUrl}}.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Materiales",
+      "item": [
+        {
+          "name": "POST /api/materiales - crear material (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.response.to.have.header(\"Content-Type\"); pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Estructura de material\", function () { pm.expect(j).to.have.property(\"id\"); pm.expect(j.id).to.be.a(\"number\"); pm.expect(j).to.have.property(\"titulo\"); pm.expect(j.titulo).to.be.a(\"string\"); pm.expect(j).to.have.property(\"autor\"); pm.expect(j).to.have.property(\"isbn\"); pm.expect(j).to.have.property(\"ejemplaresDisponibles\"); pm.expect(j.ejemplaresDisponibles).to.be.a(\"number\"); });",
+                  "pm.expect(j.titulo).to.eql(\"Ingeniería de software\");",
+                  "pm.collectionVariables.set(\"materialId\", j.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/materiales",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "materiales"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"titulo\": \"Ingeniería de software\", \"autor\": \"Autor de prueba\", \"isbn\": \"978-0-0000-0000-0\", \"ejemplaresDisponibles\": 5}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /api/materiales - crear material agotado (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.response.to.have.header(\"Content-Type\"); pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Estructura de material\", function () { pm.expect(j).to.have.property(\"id\"); pm.expect(j.id).to.be.a(\"number\"); pm.expect(j).to.have.property(\"titulo\"); pm.expect(j.titulo).to.be.a(\"string\"); pm.expect(j).to.have.property(\"autor\"); pm.expect(j).to.have.property(\"isbn\"); pm.expect(j).to.have.property(\"ejemplaresDisponibles\"); pm.expect(j.ejemplaresDisponibles).to.be.a(\"number\"); });",
+                  "pm.test(\"Sin ejemplares\", function () { pm.expect(j.ejemplaresDisponibles).to.eql(0); });",
+                  "pm.collectionVariables.set(\"materialAgotadoId\", j.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/materiales",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "materiales"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"titulo\": \"Material agotado\", \"autor\": \"Autor de prueba\", \"isbn\": \"978-0-0000-0000-0\", \"ejemplaresDisponibles\": 0}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /api/materiales - listar (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.response.to.have.header(\"Content-Type\"); pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Es una lista no vacía\", function () { pm.expect(j).to.be.an(\"array\"); pm.expect(j.length).to.be.above(0); });",
+                  "pm.test(\"Cada elemento tiene id y titulo\", function () { j.forEach(function (m) { pm.expect(m).to.have.property(\"id\"); pm.expect(m).to.have.property(\"titulo\"); }); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/materiales",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "materiales"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /api/materiales/{id} - obtener (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.response.to.have.header(\"Content-Type\"); pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Estructura de material\", function () { pm.expect(j).to.have.property(\"id\"); pm.expect(j.id).to.be.a(\"number\"); pm.expect(j).to.have.property(\"titulo\"); pm.expect(j.titulo).to.be.a(\"string\"); pm.expect(j).to.have.property(\"autor\"); pm.expect(j).to.have.property(\"isbn\"); pm.expect(j).to.have.property(\"ejemplaresDisponibles\"); pm.expect(j.ejemplaresDisponibles).to.be.a(\"number\"); });",
+                  "pm.test(\"Es el material creado\", function () { pm.expect(j.id).to.eql(pm.collectionVariables.get(\"materialId\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/materiales/{{materialId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "materiales",
+                "{{materialId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PUT /api/materiales/{id} - actualizar (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.response.to.have.header(\"Content-Type\"); pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Estructura de material\", function () { pm.expect(j).to.have.property(\"id\"); pm.expect(j.id).to.be.a(\"number\"); pm.expect(j).to.have.property(\"titulo\"); pm.expect(j.titulo).to.be.a(\"string\"); pm.expect(j).to.have.property(\"autor\"); pm.expect(j).to.have.property(\"isbn\"); pm.expect(j).to.have.property(\"ejemplaresDisponibles\"); pm.expect(j.ejemplaresDisponibles).to.be.a(\"number\"); });",
+                  "pm.test(\"Datos actualizados\", function () { pm.expect(j.titulo).to.include(\"2.ª ed.\"); pm.expect(j.ejemplaresDisponibles).to.eql(8); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/materiales/{{materialId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "materiales",
+                "{{materialId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"titulo\": \"Ingeniería de software (2.ª ed.)\", \"autor\": \"Autor de prueba\", \"isbn\": \"978-0-0000-0000-0\", \"ejemplaresDisponibles\": 8}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /api/materiales/{id} - inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.response.to.have.header(\"Content-Type\"); pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Estructura de error: estado y error\", function () { pm.expect(j).to.have.property(\"estado\", 404); pm.expect(j).to.have.property(\"error\"); pm.expect(j.error).to.be.a(\"string\"); });",
+                  "pm.test(\"Mensaje contiene \\\"Material no encontrado\\\"\", function () { pm.expect(j.error).to.include(\"Material no encontrado\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/materiales/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "materiales",
+                "999999"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /api/materiales/{id} - id no numérico (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.response.to.have.header(\"Content-Type\"); pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Estructura de error: estado y error\", function () { pm.expect(j).to.have.property(\"estado\", 400); pm.expect(j).to.have.property(\"error\"); pm.expect(j.error).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/materiales/abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "materiales",
+                "abc"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /api/materiales - título vacío (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.response.to.have.header(\"Content-Type\"); pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Estructura de error: estado y error\", function () { pm.expect(j).to.have.property(\"estado\", 400); pm.expect(j).to.have.property(\"error\"); pm.expect(j.error).to.be.a(\"string\"); });",
+                  "pm.test(\"Mensaje contiene \\\"titulo\\\"\", function () { pm.expect(j.error).to.include(\"titulo\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/materiales",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "materiales"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"titulo\": \"\", \"autor\": \"Autor de prueba\", \"isbn\": \"978-0-0000-0000-0\", \"ejemplaresDisponibles\": 1}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /api/materiales - ejemplares negativos (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.response.to.have.header(\"Content-Type\"); pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Estructura de error: estado y error\", function () { pm.expect(j).to.have.property(\"estado\", 400); pm.expect(j).to.have.property(\"error\"); pm.expect(j.error).to.be.a(\"string\"); });",
+                  "pm.test(\"Mensaje contiene \\\"ejemplaresDisponibles\\\"\", function () { pm.expect(j.error).to.include(\"ejemplaresDisponibles\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/materiales",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "materiales"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"titulo\": \"Libro\", \"autor\": \"Autor de prueba\", \"isbn\": \"978-0-0000-0000-0\", \"ejemplaresDisponibles\": -1}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PUT /api/materiales/{id} - inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.response.to.have.header(\"Content-Type\"); pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Estructura de error: estado y error\", function () { pm.expect(j).to.have.property(\"estado\", 404); pm.expect(j).to.have.property(\"error\"); pm.expect(j.error).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/materiales/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "materiales",
+                "999999"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"titulo\": \"X\", \"autor\": \"Autor de prueba\", \"isbn\": \"978-0-0000-0000-0\", \"ejemplaresDisponibles\": 1}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Usuarios",
+      "item": [
+        {
+          "name": "POST /api/usuarios - registrar usuario (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.response.to.have.header(\"Content-Type\"); pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Estructura de usuario\", function () { pm.expect(j).to.have.property(\"id\"); pm.expect(j.id).to.be.a(\"number\"); pm.expect(j).to.have.property(\"nombre\"); pm.expect(j).to.have.property(\"correo\"); });",
+                  "pm.collectionVariables.set(\"usuarioId\", j.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "usuarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nombre\": \"Ana Pérez\", \"correo\": \"ana.perez@uniempresarial.edu.co\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /api/usuarios/{id} - obtener (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.response.to.have.header(\"Content-Type\"); pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Es el usuario registrado\", function () { pm.expect(j.id).to.eql(pm.collectionVariables.get(\"usuarioId\")); pm.expect(j.correo).to.include(\"@\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios/{{usuarioId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                "{{usuarioId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /api/usuarios - correo inválido (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.response.to.have.header(\"Content-Type\"); pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Estructura de error: estado y error\", function () { pm.expect(j).to.have.property(\"estado\", 400); pm.expect(j).to.have.property(\"error\"); pm.expect(j.error).to.be.a(\"string\"); });",
+                  "pm.test(\"Mensaje contiene \\\"correo\\\"\", function () { pm.expect(j.error).to.include(\"correo\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "usuarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nombre\": \"Prueba\", \"correo\": \"ana@-uni.edu.co\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /api/usuarios/{id} - inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.response.to.have.header(\"Content-Type\"); pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Estructura de error: estado y error\", function () { pm.expect(j).to.have.property(\"estado\", 404); pm.expect(j).to.have.property(\"error\"); pm.expect(j.error).to.be.a(\"string\"); });",
+                  "pm.test(\"Mensaje contiene \\\"Usuario no encontrado\\\"\", function () { pm.expect(j.error).to.include(\"Usuario no encontrado\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                "999999"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Préstamos",
+      "item": [
+        {
+          "name": "POST /api/prestamos - registrar préstamo (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.response.to.have.header(\"Content-Type\"); pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Estructura de préstamo\", function () { pm.expect(j).to.have.property(\"id\"); pm.expect(j).to.have.property(\"usuarioId\"); pm.expect(j).to.have.property(\"materialId\"); pm.expect(j).to.have.property(\"fechaPrestamo\"); pm.expect(j.fechaPrestamo).to.match(/^\\d{4}-\\d{2}-\\d{2}$/); pm.expect(j).to.have.property(\"fechaVencimiento\"); });",
+                  "pm.test(\"Vence 7 días después\", function () { pm.expect(j.fechaVencimiento).to.eql(\"2026-11-10\"); });",
+                  "pm.collectionVariables.set(\"prestamoId\", j.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/prestamos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "prestamos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"usuarioId\": {{usuarioId}}, \"materialId\": {{materialId}}, \"fechaPrestamo\": \"2026-11-03\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /api/prestamos - listar (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.response.to.have.header(\"Content-Type\"); pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Lista con al menos un préstamo\", function () { pm.expect(j).to.be.an(\"array\"); pm.expect(j.length).to.be.above(0); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/prestamos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "prestamos"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /api/prestamos/{id} - obtener (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.response.to.have.header(\"Content-Type\"); pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Estructura de préstamo\", function () { pm.expect(j).to.have.property(\"id\"); pm.expect(j).to.have.property(\"usuarioId\"); pm.expect(j).to.have.property(\"materialId\"); pm.expect(j).to.have.property(\"fechaPrestamo\"); pm.expect(j.fechaPrestamo).to.match(/^\\d{4}-\\d{2}-\\d{2}$/); pm.expect(j).to.have.property(\"fechaVencimiento\"); });",
+                  "pm.test(\"Es el préstamo creado\", function () { pm.expect(j.id).to.eql(pm.collectionVariables.get(\"prestamoId\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/prestamos/{{prestamoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "prestamos",
+                "{{prestamoId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /api/prestamos/{id} - inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.response.to.have.header(\"Content-Type\"); pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Estructura de error: estado y error\", function () { pm.expect(j).to.have.property(\"estado\", 404); pm.expect(j).to.have.property(\"error\"); pm.expect(j.error).to.be.a(\"string\"); });",
+                  "pm.test(\"Mensaje contiene \\\"Préstamo no encontrado\\\"\", function () { pm.expect(j.error).to.include(\"Préstamo no encontrado\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/prestamos/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "prestamos",
+                "999999"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /api/prestamos - usuario inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.response.to.have.header(\"Content-Type\"); pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Estructura de error: estado y error\", function () { pm.expect(j).to.have.property(\"estado\", 404); pm.expect(j).to.have.property(\"error\"); pm.expect(j.error).to.be.a(\"string\"); });",
+                  "pm.test(\"Mensaje contiene \\\"Usuario no encontrado\\\"\", function () { pm.expect(j.error).to.include(\"Usuario no encontrado\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/prestamos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "prestamos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"usuarioId\": 999999, \"materialId\": {{materialId}}, \"fechaPrestamo\": \"2026-11-03\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /api/prestamos - sin usuarioId (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.response.to.have.header(\"Content-Type\"); pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Estructura de error: estado y error\", function () { pm.expect(j).to.have.property(\"estado\", 400); pm.expect(j).to.have.property(\"error\"); pm.expect(j.error).to.be.a(\"string\"); });",
+                  "pm.test(\"Mensaje contiene \\\"usuarioId\\\"\", function () { pm.expect(j.error).to.include(\"usuarioId\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/prestamos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "prestamos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"materialId\": {{materialId}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /api/prestamos - material sin ejemplares (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.response.to.have.header(\"Content-Type\"); pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Estructura de error: estado y error\", function () { pm.expect(j).to.have.property(\"estado\", 409); pm.expect(j).to.have.property(\"error\"); pm.expect(j.error).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/prestamos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "prestamos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"usuarioId\": {{usuarioId}}, \"materialId\": {{materialAgotadoId}}, \"fechaPrestamo\": \"2026-11-03\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PUT /api/prestamos/{id}/devolucion - con 3 días de retraso (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.response.to.have.header(\"Content-Type\"); pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Estructura de devolución\", function () { pm.expect(j).to.have.property(\"multa\"); pm.expect(j.multa).to.be.a(\"number\"); pm.expect(j).to.have.property(\"prestamo\"); pm.expect(j.prestamo).to.have.property(\"fechaDevolucion\"); });",
+                  "pm.test(\"Multa de 3 000 COP\", function () { pm.expect(j.multa).to.eql(3000); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/prestamos/{{prestamoId}}/devolucion",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "prestamos",
+                "{{prestamoId}}",
+                "devolucion"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"fechaDevolucion\": \"2026-11-13\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PUT /api/prestamos/{id}/devolucion - ya devuelto (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.response.to.have.header(\"Content-Type\"); pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Estructura de error: estado y error\", function () { pm.expect(j).to.have.property(\"estado\", 409); pm.expect(j).to.have.property(\"error\"); pm.expect(j.error).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/prestamos/{{prestamoId}}/devolucion",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "prestamos",
+                "{{prestamoId}}",
+                "devolucion"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"fechaDevolucion\": \"2026-11-13\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Limpieza",
+      "item": [
+        {
+          "name": "DELETE /api/materiales/{id} - eliminar (204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 204\", function () { pm.response.to.have.status(204); });",
+                  "pm.test(\"Sin cuerpo\", function () { pm.expect(pm.response.text()).to.eql(\"\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/materiales/{{materialId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "materiales",
+                "{{materialId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /api/materiales/{id} - ya eliminado (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.response.to.have.header(\"Content-Type\"); pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Estructura de error: estado y error\", function () { pm.expect(j).to.have.property(\"estado\", 404); pm.expect(j).to.have.property(\"error\"); pm.expect(j.error).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/materiales/{{materialId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "materiales",
+                "{{materialId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "DELETE /api/materiales/{id} - inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.response.to.have.header(\"Content-Type\"); pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Estructura de error: estado y error\", function () { pm.expect(j).to.have.property(\"estado\", 404); pm.expect(j).to.have.property(\"error\"); pm.expect(j.error).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/materiales/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "materiales",
+                "999999"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Swagger / OpenAPI",
+      "item": [
+        {
+          "name": "GET /v3/api-docs - especificación OpenAPI (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type es application/json\", function () { pm.response.to.have.header(\"Content-Type\"); pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Documenta los endpoints de la API\", function () { pm.expect(j).to.have.property(\"openapi\"); pm.expect(j.paths).to.have.property(\"/api/materiales\"); pm.expect(j.paths).to.have.property(\"/api/materiales/{id}\"); pm.expect(j.paths).to.have.property(\"/api/prestamos\"); pm.expect(j.paths).to.have.property(\"/api/prestamos/{id}\"); pm.expect(j.paths).to.have.property(\"/api/prestamos/{id}/devolucion\"); pm.expect(j.paths).to.have.property(\"/api/usuarios\"); pm.expect(j.paths).to.have.property(\"/api/usuarios/{id}\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v3/api-docs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v3",
+                "api-docs"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "materialId",
+      "value": ""
+    },
+    {
+      "key": "materialAgotadoId",
+      "value": ""
+    },
+    {
+      "key": "usuarioId",
+      "value": ""
+    },
+    {
+      "key": "prestamoId",
+      "value": ""
+    }
+  ]
+}

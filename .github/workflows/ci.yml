@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, develop, "feature/**" ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  pruebas:
+    name: Pruebas y cobertura
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Configurar JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+
+      - name: Compilar, ejecutar pruebas y verificar cobertura (mvn clean verify)
+        run: mvn -B clean verify
+
+      - name: Resumen de cobertura
+        if: always()
+        run: |
+          if [ -f target/site/jacoco/jacoco.csv ]; then
+            echo "### Cobertura de líneas por paquete (JaCoCo)" >> "$GITHUB_STEP_SUMMARY"
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            echo "| Paquete | Líneas cubiertas | Líneas perdidas | % |" >> "$GITHUB_STEP_SUMMARY"
+            echo "|---|---|---|---|" >> "$GITHUB_STEP_SUMMARY"
+            awk -F, 'NR>1 { c[$2]+=$9; m[$2]+=$8 } END { for (p in c) { t=c[p]+m[p]; printf "| %s | %d | %d | %.1f %% |\n", p, c[p], m[p], (t>0 ? 100*c[p]/t : 0) } }' target/site/jacoco/jacoco.csv | sort >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Subir el reporte de JaCoCo
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reporte-jacoco
+          path: target/site/jacoco/
+          if-no-files-found: warn
+
+      - name: Subir los reportes de pruebas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reportes-surefire
+          path: target/surefire-reports/
+          if-no-files-found: warn
